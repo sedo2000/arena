@@ -6,7 +6,7 @@ export function classifyHand(p, sensitivity = 50) {
   const palm = Math.max(distance(p[5], p[17]), .001);
   const ratio = 1.25 - (sensitivity - 50) * .0015;
   const extended = [8, 12, 16, 20].map((tip, i) => distance(p[tip], p[0]) > distance(p[[5, 9, 13, 17][i]], p[0]) * ratio);
-  if (distance(p[4], p[8]) < palm * (.38 + (sensitivity - 50) * .002)) return 'Pinch';
+  if (distance(p[4], p[8]) < palm * (.50 + (sensitivity - 50) * .002)) return 'Pinch';
   if (extended.every(Boolean)) return 'Open palm';
   if (extended.every(x => !x)) return 'Fist';
   if (extended[0] && extended[1] && !extended[2] && !extended[3]) return 'Victory';
