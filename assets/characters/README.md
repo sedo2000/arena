@@ -1,7 +1,17 @@
-# Character assets
+# Character asset specifications
 
-Place optimized, licensed, rigged GLB/GLTF character models here.
+Add licensed, optimized rigged GLB files in this directory.
 
-Expected first asset: `hero.glb` (player mage). The game loads it automatically when present; otherwise it uses the temporary procedural 3D mage fallback.
+## Required model paths
+- `hero.glb`: player wizard. The runtime scales the root to 1.45 and places it at the player spawn.
+- `warden.glb`: arena boss. The runtime scales the root to 3.1 and places it at the boss spawn.
 
-Next: `warden.glb` for the boss, followed by enemy models. Include animation clips and keep asset license/attribution in this folder.
+## Recommended animation clip names
+Use clear clip names so the game can select suitable defaults: `Idle`, `Run`, `Cast`, `Dodge`, `Attack`, `Hit`, `Death`.
+
+## Export guidance
+- Apply transforms and use a consistent forward axis (character faces local -Z).
+- Include a humanoid skeleton and animation clips in the same GLB.
+- Use PBR materials; pack textures where practical; target 1K–2K textures.
+- Keep hero mesh around 30k–60k triangles and boss around 60k–100k triangles for mobile, then profile and reduce as needed.
+- Include a LICENSE/ATTRIBUTION file for every third-party asset. Do not commit assets without redistribution permission.
