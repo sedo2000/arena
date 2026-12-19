@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Mystic Hand — تحكم بيدك",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "تحكم تجريبي بصفحات الويب باستخدام حركة اليد، مع معالجة الكاميرا محليًا.",
   "permissions": [
     "tabs",
@@ -33,5 +33,16 @@
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' https://storage.googleapis.com"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "preview.html"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ]
 }
