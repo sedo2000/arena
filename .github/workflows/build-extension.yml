@@ -1,0 +1,34 @@
+name: Build Mystic Hand Chrome Extension
+
+on:
+  push:
+    branches:
+      - feature/floating-camera-overlay
+  workflow_dispatch:
+
+jobs:
+  build-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build:extension
+      - name: Validate extension package
+        run: |
+          test -f extension-dist/manifest.json
+          test -f extension-dist/popup.html
+          test -f extension-dist/camera.html
+          test -f extension-dist/background.js
+          test -f extension-dist/content.js
+          node -e "const m=require('./extension-dist/manifest.json'); if(m.manifest_version!==3) process.exit(1)"
+      - name: Package ZIP
+        run: cd extension-dist && zip -r ../Mystic-Hand-Chrome.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mystic-Hand-Chrome
+          path: Mystic-Hand-Chrome.zip
+          if-no-files-found: error
