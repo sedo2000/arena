@@ -6,7 +6,7 @@ import wasmNoSimdLoader from '../node_modules/@mediapipe/tasks-vision/wasm/visio
 import wasmNoSimdBinary from '../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_nosimd_internal.wasm?url';
 const links=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 export class TrackingEngine extends EventTarget {
- constructor(video,canvas){super();this.video=video;this.canvas=canvas;this.running=false;this.facing='user';this.last=-1;this.smooth=[];this.recognizer=new GestureRecognizer();this.generation=0;this.starting=false;this.setQuality(localStorage.getItem('mystic-quality')||'balanced');}
+ constructor(video,canvas,{allowBackground=false}={}){super();this.allowBackground=allowBackground;this.onVisibilityChange=()=>{if(this.running){cancelAnimationFrame(this.raf);clearTimeout(this.timer);this.loop()}};this.video=video;this.canvas=canvas;this.running=false;this.facing='user';this.last=-1;this.smooth=[];this.recognizer=new GestureRecognizer();this.generation=0;this.starting=false;this.setQuality(localStorage.getItem('mystic-quality')||'balanced');}
  setQuality(mode){const rates={battery:100,balanced:50,high:33};this.quality=Object.hasOwn(rates,mode)?mode:'balanced';this.frameInterval=rates[this.quality]}
  emit(status,extra={}){this.dispatchEvent(new CustomEvent('update',{detail:{status,...extra}}))}
  async start(){
@@ -25,15 +25,15 @@ export class TrackingEngine extends EventTarget {
     catch{this.landmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{...baseOptions,delegate:'CPU'},runningMode:'VIDEO',numHands:2})}
    }
    if(generation!==this.generation)return;
-   this.running=true;this.emit('Looking for hands');this.loop();
+   this.running=true;document.addEventListener('visibilitychange',this.onVisibilityChange);this.emit('Looking for hands');this.loop();
   }catch(e){if(generation===this.generation){this.stop();this.emit(stage+' unavailable: '+(e.message||String(e))+(stage==='Hand tracking model'?'. Check your internet connection and reload.':'. Check permission and HTTPS.'),{error:true})}}
   finally{if(generation===this.generation)this.starting=false}
  }
- stop(){this.generation++;this.starting=false;this.running=false;cancelAnimationFrame(this.raf);this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;this.video.srcObject=null;this.last=0;this.lastVideoTime=undefined;this.smooth=[];this.recognizer.reset();this.canvas.getContext('2d').clearRect(0,0,this.canvas.width,this.canvas.height);this.emit('Camera off')}
+ stop(){this.generation++;this.starting=false;this.running=false;cancelAnimationFrame(this.raf);clearTimeout(this.timer);document.removeEventListener('visibilitychange',this.onVisibilityChange);this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;this.video.srcObject=null;this.last=0;this.lastVideoTime=undefined;this.smooth=[];this.recognizer.reset();this.canvas.getContext('2d').clearRect(0,0,this.canvas.width,this.canvas.height);this.emit('Camera off')}
  async switch(){this.facing=this.facing==='user'?'environment':'user';this.stop();await this.start()}
  loop(){
-  if(!this.running)return;this.raf=requestAnimationFrame(()=>this.loop());const now=performance.now();
-  if(now-this.last<this.frameInterval||this.video.readyState<2||document.hidden)return;if(this.video.currentTime===this.lastVideoTime)return;this.lastVideoTime=this.video.currentTime;this.last=now;
+  if(!this.running)return;if(this.allowBackground&&document.hidden)this.timer=setTimeout(()=>this.loop(),this.frameInterval);else this.raf=requestAnimationFrame(()=>this.loop());const now=performance.now();
+  if(now-this.last<this.frameInterval||this.video.readyState<2||(document.hidden&&!this.allowBackground))return;if(this.video.currentTime===this.lastVideoTime)return;this.lastVideoTime=this.video.currentTime;this.last=now;
   try{
    const started=performance.now();const result=this.landmarker.detectForVideo(this.video,now);const processingMs=performance.now()-started;
    const hands=result.landmarks.map((hand,i)=>hand.map((p,j)=>{const old=this.smooth[i]?.[j];return old?{x:old.x*.45+p.x*.55,y:old.y*.45+p.y*.55,z:old.z*.45+p.z*.55}:p}));
