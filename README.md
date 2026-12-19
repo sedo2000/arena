@@ -13,6 +13,20 @@ npm run dev
 
 Open the displayed local URL. Camera access requires localhost or HTTPS and a compatible browser. For production, run `npm run build` and `npm run preview`. Vercel can deploy the repository using its Vite defaults (`npm run build`, output directory `dist`).
 
+## Hand Lab / مساحة اليد
+
+Open **Hand Lab** from the navigation or the highlighted home card. Enable the camera, close the camera dialog, then point your index finger at the workspace. Bring your thumb and index finger together and hold briefly to select, draw, or drag; open them to release. Tracking loss cancels the action rather than selecting an item. The pause button disables hand input without stopping the camera; use the camera Stop button to stop it.
+
+- **Control:** drag three cards with mouse, touch or pinch.
+- **Board:** pinch and move to draw, choose color and brush, undo, clear, save a single drawing locally, and export PNG.
+- **Slides:** edit text with a keyboard or touch; add, save and navigate slides locally using buttons or hand input. This is a text-slide tool, not PowerPoint/PDF import.
+- **3D:** rotate the geometric model by dragging, and use two visible hands to rotate and zoom. Mouse drag and wheel also work.
+- **Media:** select a user-owned audio file locally, play/pause, seek and adjust volume; browsers may require an initial physical tap for playback.
+- **Calibration:** move an index finger around a comfortable range for five seconds; the stored range maps to the lab workspace. Sensitivity, lighting and camera angle affect accuracy.
+- **Performance:** battery, balanced, and high modes request approximately 10, 20, and 30 tracking analyses per second respectively; actual rates depend on the device. The displayed time is model inference time, not end-to-end latency. Three.js resolution is lowered outside high mode.
+
+These controls act only inside Hand Lab, not on the operating system. Camera frames are not saved or uploaded. Test real-world accuracy, browser audio restrictions and performance on target devices before relying on them.
+
 ## What works
 
 - A shared MediaPipe Tasks Vision hand tracker, up to two hands, with 21-point overlay, handedness, smoothing, camera switching, start/stop, and GPU-to-CPU fallback. It detects open palm, fist, pointing, pinch, victory and four swipe directions with temporal debouncing and cooldowns. The WebAssembly runtime is served with the application; the hand-tracking model is downloaded from Google on camera enable, so an internet connection is needed. A small live camera panel remains visible when the tracking dialog is closed, allowing tracking to continue in supported mobile browsers. Camera frames are not sent to these servers by the application.
@@ -30,7 +44,7 @@ Run `npm test` for unit tests of pose classification, debouncing, tracking loss,
 
 ## Current limitations
 
-This is an initial functional foundation, **not** the complete master-project specification. Confidence display, gesture sequences, additional dynamic and two-hand gesture recognition, advanced telekinesis and elemental effects, 3D creation, project storage, music file playback, integrations, localization, and offline PWA support are not implemented. The Space scene is illustrative rather than a complete universe editor. The sound preference is saved, but the synthesizer is explicitly user-controlled. Tracking accuracy varies with lighting, camera, hand pose and device performance; gesture detection is heuristic rather than a certified accessibility control. Camera and mobile-device behavior should be tested on actual target hardware before production use. No footage is stored, but the browser contacts the model host when tracking is enabled.
+This is an initial functional foundation, **not** the complete master-project specification. Confidence display, gesture sequences, additional dynamic and two-hand gesture recognition outside Hand Lab, advanced telekinesis and elemental effects, 3D creation, project storage, full music library/track navigation, integrations, full localization, and offline PWA support are not implemented. The Space scene is illustrative rather than a complete universe editor. The sound preference is saved, but the synthesizer is explicitly user-controlled. Tracking accuracy varies with lighting, camera, hand pose and device performance; gesture detection is heuristic rather than a certified accessibility control. Camera and mobile-device behavior should be tested on actual target hardware before production use. No footage is stored, but the browser contacts the model host when tracking is enabled.
 
 ## Troubleshooting gestures
 
