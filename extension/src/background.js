@@ -10,7 +10,7 @@ async function refreshTarget(){
   const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
   if(seq!==currentFrame)return;
   const url=tab?.url||'';
-  const next=enabled&&ready&&/^https?:\\/\\//i.test(url)?tab.id:null;
+  const next=enabled&&ready&&(url.startsWith('http://')||url.startsWith('https://'))?tab.id:null;
   if(next!==target){clearTarget();target=next;}
 }
 chrome.tabs.onActivated.addListener(refreshTarget);
@@ -57,7 +57,7 @@ chrome.runtime.onMessage.addListener((message,sender,reply)=>{
   }
   if(message?.type==='OPEN_HUB'){
     chrome.tabs.query({active:true,lastFocusedWindow:true}).then(([tab])=>{
-      if(!tab?.id||!/^https?:\\/\\//i.test(tab.url||''))throw new Error('افتح صفحة ويب عادية أولاً.');
+      if(!tab?.id||!((tab.url||'').startsWith('http://')||(tab.url||'').startsWith('https://')))throw new Error('افتح صفحة ويب عادية أولاً.');
       chrome.tabs.sendMessage(tab.id,{type:'SHOW_OVERLAY'});
       reply({ok:true});
     }).catch(e=>reply({ok:false,error:e.message}));
