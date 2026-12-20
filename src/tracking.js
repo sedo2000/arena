@@ -41,5 +41,24 @@ export class TrackingEngine extends EventTarget {
    this.emit(hands.length?'Tracking active':'Looking for hands',{hands,gesture,event,processingMs,handedness:result.handednesses?.[0]?.[0]?.categoryName||''});
   }catch(e){this.stop();this.emit('Tracking error: '+e.message,{error:true})}
  }
- draw(hands){const c=this.canvas,ctx=c.getContext('2d');c.width=this.video.videoWidth||640;c.height=this.video.videoHeight||480;ctx.clearRect(0,0,c.width,c.height);ctx.lineWidth=3;ctx.strokeStyle='#44e4ff';ctx.fillStyle='#d9bcff';for(const p of hands){for(const [a,b] of links){ctx.beginPath();ctx.moveTo(p[a].x*c.width,p[a].y*c.height);ctx.lineTo(p[b].x*c.width,p[b].y*c.height);ctx.stroke()}for(const point of p){ctx.beginPath();ctx.arc(point.x*c.width,point.y*c.height,4,0,Math.PI*2);ctx.fill()}}}
+ draw(hands){
+  const c=this.canvas,ctx=c.getContext('2d'),vw=this.video.videoWidth||640,vh=this.video.videoHeight||480;
+  c.width=640;c.height=480;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#071321';ctx.fillRect(0,0,c.width,c.height);
+  if(!hands.length)return;
+  // Crop the live preview tightly around the controller's hand only.
+  const points=hands[0],xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+  let x0=Math.max(0,Math.min(...xs)-.22),x1=Math.min(1,Math.max(...xs)+.22);
+  let y0=Math.max(0,Math.min(...ys)-.28),y1=Math.min(1,Math.max(...ys)+.28);
+  const cropW=Math.max(.18,x1-x0),cropH=Math.max(.18,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const aspect=4/3;let w=cropW,h=cropH;
+  if(w/h<aspect)w=h*aspect;else h=w/aspect;
+  x0=Math.max(0,Math.min(1-w,cx-w/2));y0=Math.max(0,Math.min(1-h,cy-h/2));
+  w=Math.min(w,1-x0);h=Math.min(h,1-y0);
+  ctx.save();ctx.translate(c.width,0);ctx.scale(-1,1);
+  ctx.drawImage(this.video,x0*vw,y0*vh,w*vw,h*vh,0,0,c.width,c.height);ctx.restore();
+  const map=p=>({x:(p.x-x0)/w*c.width,y:(p.y-y0)/h*c.height});
+  ctx.lineWidth=3;ctx.strokeStyle='#44e4ff';ctx.fillStyle='#d9bcff';
+  for(const [a,b] of links){const p=map(points[a]),q=map(points[b]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
+  for(const point of points){const p=map(point);ctx.beginPath();ctx.arc(c.width-p.x,p.y,4,0,Math.PI*2);ctx.fill()}
+ }
 }
