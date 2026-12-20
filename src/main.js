@@ -103,5 +103,15 @@ function initBoard(){board=$('#whiteboard');ctx=board.getContext('2d');resizeBoa
 function clearBoard(){if(!ctx)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,board.width,board.height);ctx.restore();history=[]}
 $('#camera-btn').onclick=async()=>{try{await tracker.start()}catch(e){toast('تعذر تشغيل الكاميرا: '+e.message)}};
 const tracker=new TrackingEngine($('#camera-video'),$('#camera-overlay'));tracker.addEventListener('update',e=>{const d=e.detail;$('#hand-state').textContent=d.hands?.length?'TRACKING':'SEARCHING';$('#camera-float').classList.toggle('hidden',!tracker.stream);if(!d.hands?.length){lastHand=null;return}const p=d.hands[0],index=p[8],thumb=p[4],pinch=Math.hypot(index.x-thumb.x,index.y-thumb.y)<.055;if(lastHand){const dx=index.x-lastHand.x,dy=index.y-lastHand.y;if(activeView==='flight'&&active&&!paused){setFlight({roll:Math.max(-60,Math.min(60,roll+dx*210)),pitch:Math.max(-35,Math.min(35,pitch-dy*150))});$('#gesture-hint').textContent=pinch?'PINCH CONTROL':'HAND MOTION DETECTED'}if(activeView==='board'&&pinch&&lastHand.pinch&&drawing){const r=board.getBoundingClientRect(),x=(1-index.x)*r.width,y=index.y*r.height;ctx.lineTo(x,y);ctx.stroke()}}if(activeView==='flight'&&d.gesture==='Open palm'&&!active)takeoff();if(d.gesture==='Fist'&&active){paused=true;$('#flight-mode').textContent='PAUSED'}lastHand={x:index.x,y:index.y,pinch}});$('#camera-btn').onclick=()=>tracker.running?tracker.stop():tracker.start();
+let handBoardDown=false;
+tracker.addEventListener('update',e=>{
+ const d=e.detail,h=d.hands?.[0];
+ if(activeView!=='board'||!h||!tracker.running){if(handBoardDown){ctx.closePath();handBoardDown=false}return}
+ const pinch=Math.hypot(h[8].x-h[4].x,h[8].y-h[4].y)<.055;
+ const rect=board.getBoundingClientRect(),x=(1-h[8].x)*rect.width,y=h[8].y*rect.height;
+ if(pinch&&!handBoardDown){history.push(board.toDataURL());ctx.beginPath();ctx.moveTo(x,y);ctx.strokeStyle=$('#color').value;ctx.lineWidth=+$('#brush-size').value;ctx.lineCap='round';ctx.lineJoin='round';handBoardDown=true}
+ else if(pinch&&handBoardDown){ctx.lineTo(x,y);ctx.stroke()}
+ else if(!pinch&&handBoardDown){ctx.closePath();handBoardDown=false}
+});
 initBoard();setColor('#171b25');
 window.addEventListener('beforeunload',()=>{cancelAnimationFrame(raf);tracker.stop();stopVoice();renderer?.dispose()});
