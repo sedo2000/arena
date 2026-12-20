@@ -65,17 +65,29 @@ function makeAircraft(){
  return g;
 }
 function initFlight(){
- scene=new THREE.Scene();scene.background=new THREE.Color(0x9ac9e8);scene.fog=new THREE.Fog(0xaed2e9,18,85);
- camera=new THREE.PerspectiveCamera(48,1,.1,200);camera.position.set(0,4,12);camera.lookAt(0,0,0);
- renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;sceneHost.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xeaf8ff,0x637e9b,2.4));const sun=new THREE.DirectionalLight(0xffffff,3.2);sun.position.set(-5,10,8);scene.add(sun);
- plane=makeAircraft();scene.add(plane);
- const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.86});
- for(let i=0;i<22;i++){const cloud=new THREE.Group();for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.7+Math.random()*.7,12,10),cloudMat);puff.position.set((j-2)*.8,Math.random()*.4,Math.random()*.6);puff.scale.y=.45;cloud.add(puff)}cloud.position.set((Math.random()-.5)*55,(Math.random()-.5)*13-7,-10-Math.random()*55);scene.add(cloud);clouds.push(cloud)}
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x82b9dc);scene.fog=new THREE.Fog(0x9bcbe5,45,150);
+ camera=new THREE.PerspectiveCamera(66,1,.1,260);camera.position.set(0,1.55,0);camera.rotation.order='YXZ';camera.lookAt(0,1.55,-30);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;sceneHost.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xeaf8ff,0x172b40,2.1));const sun=new THREE.DirectionalLight(0xffffff,2.6);sun.position.set(-5,12,-20);scene.add(sun);
+ plane=new THREE.Group();scene.add(plane);
+ const cabin=new THREE.Group();scene.add(cabin);
+ const dark=new THREE.MeshStandardMaterial({color:0x071321,metalness:.78,roughness:.32}),trim=new THREE.MeshStandardMaterial({color:0x142c43,metalness:.82,roughness:.24});
+ function panel(w,h,d,x,y,z,mat=dark){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);cabin.add(m);return m}
+ panel(15,.55,2.1,0,.28,-2.5);panel(15,.16,1.2,0,.65,-2.25,trim);
+ panel(.32,3.8,.5,-7.2,2.2,-3,trim);panel(.32,3.8,.5,7.2,2.2,-3,trim);panel(14,.22,.5,0,4,-3,trim);
+ const pillarGeo=new THREE.BoxGeometry(.22,4.1,.28);for(const x of [-4.8,0,4.8]){const p=new THREE.Mesh(pillarGeo,trim);p.position.set(x,2,-3.1);p.rotation.z=x===0?0:x<0?-.15:.15;cabin.add(p)}
+ panel(14,.75,1.1,0,4.55,-2);
+ const screenMat=color=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.65,metalness:.25,roughness:.25});
+ for(let i=0;i<7;i++){const x=-5.7+i*1.9;const bezel=new THREE.Mesh(new THREE.BoxGeometry(1.58,.9,.09),dark);bezel.position.set(x,.82,-2.19);bezel.rotation.x=-.12;cabin.add(bezel);const scr=new THREE.Mesh(new THREE.BoxGeometry(1.42,.75,.07),screenMat(i%2?0x087caa:0x0a9b91));scr.position.set(x,.82,-2.12);scr.rotation.x=-.12;cabin.add(scr)}
+ for(let i=0;i<18;i++){const light=new THREE.Mesh(new THREE.BoxGeometry(.18,.07,.04),screenMat(i%3?0xff9b36:0x28cfff));light.position.set(-6+i*.7,.38,-1.82);cabin.add(light)}
+ const yoke=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.095,10,32),dark);ring.position.set(0,1.05,-1.25);yoke.add(ring);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.1,.14,.85,12),trim);stem.position.set(0,.55,-1.25);yoke.add(stem);cabin.add(yoke);
+ panel(2.8,.3,3.8,0,-.25,-.3);for(let i=0;i<8;i++){const key=new THREE.Mesh(new THREE.BoxGeometry(.22,.1,.22),screenMat(i%2?0x16b6c8:0xff9b37));key.position.set(-1.05+(i%4)*.7,-.03,-1-Math.floor(i/4)*.65);cabin.add(key)}
+ const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.9});
+ for(let i=0;i<34;i++){const cloud=new THREE.Group();for(let j=0;j<6;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.9+Math.random()*1.5,12,10),cloudMat);puff.position.set((j-2.5)*1.05,Math.random()*.5,Math.random()*.7);puff.scale.y=.42;cloud.add(puff)}cloud.position.set((Math.random()-.5)*95,(Math.random()-.5)*16-8,-18-Math.random()*155);scene.add(cloud);clouds.push(cloud)}
  resizeFlight();window.addEventListener('resize',resizeFlight);animate();
 }
 function resizeFlight(){if(!renderer||!sceneHost.clientWidth)return;const w=sceneHost.clientWidth,h=sceneHost.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
-function animate(){raf=requestAnimationFrame(animate);if(!scene||!renderer)return;const t=performance.now()*.001;if(active&&!paused){plane.position.y+=(pitch/35*.9-plane.position.y)*.035;plane.rotation.z+=( -roll*Math.PI/180-plane.rotation.z)*.055;plane.rotation.x+=(pitch*.004-plane.rotation.x)*.045;plane.rotation.y+=(Math.sin(t*.4)*.06)*.02;plane.position.x=Math.sin(t*.2)*.28;clouds.forEach(c=>{c.position.x-=.012+throttle*.0005;if(c.position.x< -32)c.position.x=32});camera.position.x+=(plane.position.x*.35-camera.position.x)*.02;camera.lookAt(plane.position.x,0,0);altitude=Math.max(0,altitude+pitch*.025+(throttle-50)*.003);heading=(heading+roll*.0008+360)%360;$('#altitude').innerHTML=Math.round(altitude).toLocaleString()+' <i>FT</i>';$('#speed').innerHTML=Math.round(120+throttle*2.2)+' <i>KM/H</i>';$('#heading').textContent=String(Math.round(heading)).padStart(3,'0')+'°'}renderer.render(scene,camera)}
+function animate(){raf=requestAnimationFrame(animate);if(!scene||!renderer)return;const t=performance.now()*.001;if(active&&!paused){camera.rotation.z+=( -roll*Math.PI/180-camera.rotation.z)*.045;camera.rotation.x+=(pitch*.006-camera.rotation.x)*.04;camera.rotation.y+=(Math.sin(t*.25)*.018-camera.rotation.y)*.025;clouds.forEach(c=>{c.position.x-=.012+throttle*.0004;if(c.position.x< -55)c.position.x=55});altitude=Math.max(0,altitude+pitch*.025+(throttle-50)*.003);heading=(heading+roll*.0008+360)%360;$('#altitude').innerHTML=Math.round(altitude).toLocaleString()+' <i>FT</i>';$('#speed').innerHTML=Math.round(120+throttle*2.2)+' <i>KM/H</i>';$('#heading').textContent=String(Math.round(heading)).padStart(3,'0')+'°'}renderer.render(scene,camera)}
 function setFlight(p={}){if(p.pitch!==undefined){pitch=Math.max(-35,Math.min(35,p.pitch));$('#pitch').value=pitch;$('#pitch-label').textContent=Math.round(pitch)+'°'}if(p.roll!==undefined){roll=Math.max(-60,Math.min(60,p.roll));$('#roll').value=roll;$('#roll-label').textContent=Math.round(roll)+'°'}if(p.throttle!==undefined){throttle=Math.max(0,Math.min(100,p.throttle));$('#throttle').value=throttle;$('#throttle-label').textContent=Math.round(throttle)+'%'}if(p.heading!==undefined)heading=(p.heading+360)%360}
 function takeoff(){active=true;paused=false;$('#flight-mode').textContent='AUTOPILOT';$('#pause-btn').textContent='Ⅱ إيقاف مؤقت';$('#system-status').textContent='FLIGHT ENGINE ACTIVE';$('#gesture-hint').textContent='FLIGHT CONTROLS ENGAGED';say('تم تشغيل المحركات. نحن الآن في وضع التحليق سيدي.')}
 function land(){active=false;$('#flight-mode').textContent='LANDING';$('#system-status').textContent='FLIGHT ENGINE STANDBY';say('تم إيقاف التحليق والعودة إلى وضع الاستعداد.')}
